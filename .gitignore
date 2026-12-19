@@ -1,0 +1,9 @@
+build/
+listremo
+listremo-thumb
+*.ppu
+*.o
+*.or
+*.rsj
+*~
+#*#

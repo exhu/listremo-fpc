@@ -11,13 +11,16 @@ SRC_DIRS := -Fusrc -Fusrc/core -Fusrc/db -Fusrc/sync -Fusrc/output \
             -Fusrc/cli -Fusrc/thumb -Fi$(INC_DIR)
 
 COMMON_FLAGS := -Mobjfpc -Sh -Fcutf8 -vewnhibq $(SRC_DIRS)
-RELEASE_FLAGS := $(COMMON_FLAGS) -O3 -CX -XXs -FE. -FU$(UNIT_DIR)
+# -O3 -Os: FPC's -Os alone drops to -O0-level codegen, so always pair it with -O3.
+# -k-z -knoseparate-code: drop ld.bfd's extra 4 KiB-padded LOAD segment.
+SIZE_FLAGS := -O3 -Os -CX -XXs -k-z -knoseparate-code
+RELEASE_FLAGS := $(COMMON_FLAGS) $(SIZE_FLAGS) -FE. -FU$(UNIT_DIR)
 DEBUG_FLAGS := $(COMMON_FLAGS) -g -gl -gh -Criot -Sa -FE. -FU$(DEBUG_UNIT_DIR)
 TEST_FLAGS := $(COMMON_FLAGS) -g -gl -gh -Criot -Sa -Futests -FE$(BUILD_DIR) -FU$(TEST_UNIT_DIR)
 
 ASSETS_INC := $(INC_DIR)/report_css.inc $(INC_DIR)/report_js.inc
 
-.PHONY: all release debug listremo thumb assets test parity-test clean
+.PHONY: all release debug listremo listremo-thumb thumb assets test parity-test clean
 
 all: release
 
